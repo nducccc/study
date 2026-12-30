@@ -5,6 +5,8 @@ import io
 import json
 import os
 import sqlite3
+import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +19,7 @@ DB_PATH = INSTANCE_DIR / "bio_master.sqlite3"
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("BIO_MASTER_SECRET", "local-development-key-change-me")
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 
 
 def db() -> sqlite3.Connection:
@@ -321,10 +323,58 @@ def backup_database():
     return send_file(DB_PATH, as_attachment=True, download_name="bio_master_backup.sqlite3",
                      mimetype="application/vnd.sqlite3")
 
+@app.post("/restore")
+def restore_database():
+    uploaded = request.files.get("file")
+    if not uploaded or not uploaded.filename:
+        flash("Hãy chọn tệp sao lưu SQLite.", "error")
+        return redirect(url_for("admin"))
+    if not uploaded.filename.lower().endswith((".sqlite3", ".db")):
+        flash("Tệp khôi phục phải có đuôi .sqlite3 hoặc .db.", "error")
+        return redirect(url_for("admin"))
+
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="bio_restore_", suffix=".sqlite3",
+                                         dir=INSTANCE_DIR, delete=False) as temp:
+            temp_path = Path(temp.name)
+            uploaded.save(temp)
+        check = sqlite3.connect("file:" + str(temp_path) + "?mode=ro", uri=True)
+        try:
+            integrity = check.execute("PRAGMA integrity_check").fetchone()[0]
+            tables = {row[0] for row in check.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()}
+            required = {"questions", "attempts", "review_items", "study_documents", "question_drafts"}
+            if integrity != "ok" or not required.issubset(tables):
+                raise ValueError("Tệp sao lưu lỗi hoặc không thuộc BIO MASTER.")
+        finally:
+            check.close()
+
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        safety_copy = INSTANCE_DIR / ("bio_master_before_restore_" + stamp + ".sqlite3")
+        if DB_PATH.exists():
+            source = sqlite3.connect(DB_PATH)
+            destination = sqlite3.connect(safety_copy)
+            try:
+                source.backup(destination)
+            finally:
+                destination.close()
+                source.close()
+        os.replace(temp_path, DB_PATH)
+        temp_path = None
+        flash("Khôi phục thành công. Bản dữ liệu trước đó: " + safety_copy.name, "success")
+    except (sqlite3.Error, OSError, ValueError) as exc:
+        flash("Không thể khôi phục dữ liệu: " + str(exc), "error")
+    finally:
+        if temp_path and temp_path.exists():
+            temp_path.unlink()
+    return redirect(url_for("admin"))
+
 
 @app.errorhandler(413)
 def too_large(_error):
-    flash("Tệp vượt quá giới hạn 5 MB.", "error")
+    flash("Tệp vượt quá giới hạn 20 MB.", "error")
     return redirect(url_for("admin"))
 
 
