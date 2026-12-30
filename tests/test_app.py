@@ -76,6 +76,12 @@ class BioMasterTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Câu hỏi nháp".encode(), response.data)
 
+    def test_database_backup(self):
+        response = self.client.get("/backup")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("bio_master_backup.sqlite3", response.headers.get("Content-Disposition", ""))
+        self.assertGreater(len(response.data), 0)
+
     def test_approve_draft(self):
         question = bio_app.normalize_question({
             "prompt": "Gen là gì?",
