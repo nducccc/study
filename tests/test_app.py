@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import sqlite3
 from io import BytesIO
 
 from docx import Document
@@ -143,6 +144,57 @@ class BioMasterTests(unittest.TestCase):
         with bio_app.db() as conn:
             count = conn.execute("SELECT COUNT(*) FROM study_documents").fetchone()[0]
         self.assertEqual(count, 0)
+
+
+
+    def test_restore_valid_backup_creates_safety_copy(self):
+        backup_path = Path(self.tmp.name) / "valid.sqlite3"
+        source = sqlite3.connect(backup_path)
+        source.executescript("""
+            CREATE TABLE questions (id INTEGER PRIMARY KEY, subject TEXT NOT NULL DEFAULT 'Sinh học',
+                chapter TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '',
+                difficulty TEXT NOT NULL DEFAULT 'Cơ bản', prompt TEXT NOT NULL,
+                options TEXT NOT NULL, answer TEXT NOT NULL, explanation TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE attempts (id INTEGER PRIMARY KEY, title TEXT NOT NULL, total INTEGER NOT NULL,
+                correct INTEGER NOT NULL, score REAL NOT NULL, answers_json TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE review_items (question_id INTEGER PRIMARY KEY, note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE study_documents (id INTEGER PRIMARY KEY, filename TEXT NOT NULL,
+                file_type TEXT NOT NULL, extracted_text TEXT NOT NULL, char_count INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE question_drafts (id INTEGER PRIMARY KEY, document_id INTEGER,
+                question_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            INSERT INTO questions (prompt, options, answer) VALUES
+                ('Câu từ bản sao lưu', '{"A":"Đúng","B":"Sai"}', 'A');
+        """)
+        source.commit()
+        source.close()
+        with backup_path.open("rb") as handle:
+            response = self.client.post(
+                "/restore",
+                data={"file": (BytesIO(handle.read()), "valid.sqlite3")},
+                content_type="multipart/form-data",
+                follow_redirects=True,
+            )
+        self.assertEqual(response.status_code, 200)
+        with bio_app.db() as conn:
+            prompt = conn.execute("SELECT prompt FROM questions").fetchone()[0]
+        self.assertEqual(prompt, "Câu từ bản sao lưu")
+        safety_copies = list(Path(self.tmp.name).glob("bio_master_before_restore_*.sqlite3"))
+        self.assertEqual(len(safety_copies), 1)
+
+    def test_restore_rejects_invalid_sqlite_file(self):
+        response = self.client.post(
+            "/restore",
+            data={"file": (BytesIO(b"not sqlite"), "broken.sqlite3")},
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(bio_app.db().execute("SELECT COUNT(*) FROM questions").fetchone()[0], 0)
 
 
 if __name__ == "__main__":
