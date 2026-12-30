@@ -1,5 +1,8 @@
 import tempfile
 import unittest
+from io import BytesIO
+
+from docx import Document
 from pathlib import Path
 
 import app as bio_app
@@ -105,6 +108,41 @@ class BioMasterTests(unittest.TestCase):
             ).fetchone()[0]
         self.assertEqual(count, 1)
         self.assertEqual(status, "approved")
+
+
+    def test_upload_docx_extracts_text(self):
+        buffer = BytesIO()
+        document = Document()
+        document.add_paragraph("Quang hợp diễn ra ở lục lạp.")
+        document.save(buffer)
+        buffer.seek(0)
+        response = self.client.post(
+            "/documents",
+            data={"file": (buffer, "bai_hoc.docx")},
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        with bio_app.db() as conn:
+            row = conn.execute(
+                "SELECT filename, file_type, extracted_text, char_count FROM study_documents"
+            ).fetchone()
+        self.assertEqual(row["filename"], "bai_hoc.docx")
+        self.assertEqual(row["file_type"], "DOCX")
+        self.assertIn("Quang hợp diễn ra ở lục lạp.", row["extracted_text"])
+        self.assertEqual(row["char_count"], len(row["extracted_text"]))
+
+    def test_upload_rejects_unsupported_document_type(self):
+        response = self.client.post(
+            "/documents",
+            data={"file": (BytesIO(b"not a document"), "notes.txt")},
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        with bio_app.db() as conn:
+            count = conn.execute("SELECT COUNT(*) FROM study_documents").fetchone()[0]
+        self.assertEqual(count, 0)
 
 
 if __name__ == "__main__":
