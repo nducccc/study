@@ -146,3 +146,6 @@ def register_extra_routes(
             conn.execute("DELETE FROM study_documents WHERE id=?", (document_id,))
         flash("Đã xóa tài liệu đã lưu.", "success")
         return redirect(url_for("documents"))
+
+    from ollama_features import register_ollama_routes
+    register_ollama_routes(app, db, normalize_question)
