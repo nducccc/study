@@ -322,6 +322,9 @@ def too_large(_error):
     return redirect(url_for("admin"))
 
 
+from extra_features import register_extra_routes
+register_extra_routes(app, db, normalize_question, insert_questions, BASE_DIR)
+
 with app.app_context():
     init_db()
 
