@@ -4,10 +4,11 @@
 
 ## Tính năng
 - Ngân hàng câu hỏi trắc nghiệm, thêm/sửa/xóa và tìm kiếm.
-- Nhập câu hỏi JSON/CSV, xuất bản sao lưu câu hỏi JSON.
+- Nhập câu hỏi JSON/CSV, xuất câu hỏi JSON và sao lưu toàn bộ cơ sở dữ liệu SQLite.
 - Luyện tập ngẫu nhiên, chấm điểm và xem giải thích.
 - Lịch sử làm bài, danh sách ôn lại và thống kê kết quả.
 - Thư viện PDF/DOCX: trích xuất và lưu văn bản vào SQLite.
+- Tạo câu hỏi nháp từ tài liệu bằng Ollama cục bộ, duyệt thủ công trước khi nhập ngân hàng.
 - Giao diện tương thích máy tính và điện thoại.
 
 ## Chạy ứng dụng
@@ -23,7 +24,7 @@
 Cài Ollama từ https://ollama.com/download, mở Ollama và chạy `ollama pull qwen2.5:3b`. Trong BIO MASTER, nhập PDF/DOCX, mở tài liệu rồi chọn Tạo câu hỏi nháp. Kiểm tra từng câu trong mục Câu hỏi nháp trước khi duyệt. Ollama chạy trên máy của bạn, không cần API trả phí. Model cần dung lượng lưu trữ và RAM phù hợp. Nội dung tài liệu được gửi tới Ollama cục bộ tại `127.0.0.1:11434`.
 
 ## Dữ liệu và giới hạn
-Dữ liệu nằm trong `instance/bio_master.sqlite3`. Tài liệu PDF/DOCX được trích xuất văn bản và lưu cục bộ. PDF scan cần OCR và hiện chưa được hỗ trợ. Ứng dụng chưa tự sinh câu hỏi AI từ tài liệu. Không công khai cổng ứng dụng ra Internet nếu chưa bổ sung xác thực và cấu hình bảo mật.
+Dữ liệu nằm trong `instance/bio_master.sqlite3`. Tài liệu PDF/DOCX được trích xuất văn bản và lưu cục bộ. PDF scan cần OCR và hiện chưa được hỗ trợ. Câu hỏi AI có thể sai và cần kiểm tra. Không công khai cổng ứng dụng ra Internet nếu chưa bổ sung xác thực và cấu hình bảo mật.
 
 ## Kiểm thử
 `python -m unittest discover -s tests -v`
