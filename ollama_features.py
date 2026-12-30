@@ -51,13 +51,10 @@ def register_ollama_routes(app, db: Callable[[], sqlite3.Connection],
             amount = 5
         prompt = (
             "Bạn là trợ lý soạn câu hỏi Sinh học phổ thông. Chỉ sử dụng thông tin trong NGUỒN, "
-            "không tự bịa dữ kiện. Nếu nguồn không đủ, hãy tạo ít câu hơn. "
-            "Trả về JSON dạng {\\"questions\\":[{\\"subject\\":\\"Sinh học\\","
-            "\\"chapter\\":\\"\\",\\"topic\\":\\"\\",\\"difficulty\\":\\"Cơ bản\\","
-            "\\"prompt\\":\\"...\\",\\"options\\":{\\"A\\":\\"...\\","
-            "\\"B\\":\\"...\\",\\"C\\":\\"...\\",\\"D\\":\\"...\\"},"
-            "\\"answer\\":\\"A\\",\\"explanation\\":\\"...\\"}]}. "
-            f"Tạo tối đa {amount} câu, mỗi câu có 4 phương án và một đáp án đúng. "
+            "không tự bịa dữ kiện. Trả về một object JSON có khóa questions. "
+            "Mỗi phần tử gồm subject, chapter, topic, difficulty, prompt, options là object "
+            "với các khóa A, B, C, D, answer là một khóa A-D, và explanation. "
+            f"Tạo tối đa {amount} câu, mỗi câu có bốn phương án và một đáp án đúng. "
             "Lời giải phải dựa trên nguồn.\nNGUỒN:\n" + document["extracted_text"][:24000]
         )
         body = json.dumps({"model": model, "prompt": prompt, "stream": False, "format": "json"},
