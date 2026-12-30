@@ -13,6 +13,8 @@ class BioMasterTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.old = bio_app.DB_PATH
+        self.old_instance = bio_app.INSTANCE_DIR
+        bio_app.INSTANCE_DIR = Path(self.tmp.name)
         bio_app.DB_PATH = Path(self.tmp.name) / "test.db"
         bio_app.init_db()
         with bio_app.db() as conn:
@@ -37,6 +39,7 @@ class BioMasterTests(unittest.TestCase):
 
     def tearDown(self):
         bio_app.DB_PATH = self.old
+        bio_app.INSTANCE_DIR = self.old_instance
         self.tmp.cleanup()
 
     def add_question(self):
@@ -85,6 +88,7 @@ class BioMasterTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("bio_master_backup.sqlite3", response.headers.get("Content-Disposition", ""))
         self.assertGreater(len(response.data), 0)
+        response.close()
 
     def test_approve_draft(self):
         question = bio_app.normalize_question({
