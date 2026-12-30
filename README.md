@@ -2,19 +2,26 @@
 
 Ứng dụng học tập Sinh học chạy cục bộ miễn phí bằng Python, Flask và SQLite.
 
-## Chạy ứng dụng
+## Tính năng
+- Ngân hàng câu hỏi trắc nghiệm, thêm/sửa/xóa và tìm kiếm.
+- Nhập câu hỏi JSON/CSV, xuất bản sao lưu câu hỏi JSON.
+- Luyện tập ngẫu nhiên, chấm điểm và xem giải thích.
+- Lịch sử làm bài, danh sách ôn lại và thống kê kết quả.
+- Thư viện PDF/DOCX: trích xuất và lưu văn bản vào SQLite.
+- Giao diện tương thích máy tính và điện thoại.
 
+## Chạy ứng dụng
 1. Cài Python 3.10+.
-2. `python -m venv .venv`
-3. Windows: `.venv\\Scripts\\activate` | macOS/Linux: `source .venv/bin/activate`
-4. `pip install -r requirements.txt`
-5. `python app.py`
+2. Tạo môi trường: `python -m venv .venv`
+3. Windows: `.venv\\Scripts\\activate` ; macOS/Linux: `source .venv/bin/activate`
+4. Cài thư viện: `pip install -r requirements.txt`
+5. Chạy: `python app.py`
 6. Mở http://127.0.0.1:5000
 
-## Tính năng nền tảng
+## Dữ liệu và giới hạn
+Dữ liệu nằm trong `instance/bio_master.sqlite3`. Tài liệu PDF/DOCX được trích xuất văn bản và lưu cục bộ. PDF scan cần OCR và hiện chưa được hỗ trợ. Ứng dụng chưa tự sinh câu hỏi AI từ tài liệu. Không công khai cổng ứng dụng ra Internet nếu chưa bổ sung xác thực và cấu hình bảo mật.
 
-Ngân hàng câu hỏi, luyện tập ngẫu nhiên, chấm điểm, giải thích, lịch sử, danh sách câu hỏi ôn lại, nhập JSON/CSV và xuất bản sao lưu JSON.
+## Kiểm thử
+`python -m unittest discover -s tests -v`
 
-Dữ liệu được lưu cục bộ trong `instance/bio_master.sqlite3`. Bản nền tảng chưa tự tạo câu hỏi AI từ tài liệu PDF/DOCX; phần đọc tài liệu sẽ được triển khai ở giai đoạn tiếp theo.
-
-Chạy kiểm thử bằng `python -m unittest discover -s tests -v`.
+Xem thêm [lộ trình phát triển](docs/ROADMAP.md).
