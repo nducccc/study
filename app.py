@@ -8,7 +8,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, send_file, url_for
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -314,6 +314,12 @@ def admin_export():
         mimetype="application/json",
         headers={"Content-Disposition": "attachment; filename=bio_master_questions.json"},
     )
+
+
+@app.get("/backup")
+def backup_database():
+    return send_file(DB_PATH, as_attachment=True, download_name="bio_master_backup.sqlite3",
+                     mimetype="application/vnd.sqlite3")
 
 
 @app.errorhandler(413)
