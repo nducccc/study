@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "subject": "Sinh học",
+      "chapter": "Tế bào",
+      "topic": "Thành phần hóa học của tế bào",
+      "difficulty": "Cơ bản",
+      "prompt": "Đơn phân cấu tạo nên protein là gì?",
+      "options": {
+        "A": "Nucleotide",
+        "B": "Amino acid",
+        "C": "Glucose",
+        "D": "Glycerol"
+      },
+      "answer": "B",
+      "explanation": "Protein được cấu tạo từ các amino acid liên kết với nhau bằng liên kết peptide."
+    },
+    {
+      "subject": "Sinh học",
+      "chapter": "Tế bào",
+      "topic": "Bào quan",
+      "difficulty": "Cơ bản",
+      "prompt": "Bào quan nào là nơi diễn ra phần lớn quá trình tổng hợp ATP trong tế bào nhân thực?",
+      "options": {
+        "A": "Ribosome",
+        "B": "Bộ máy Golgi",
+        "C": "Ty thể",
+        "D": "Lưới nội chất"
+      },
+      "answer": "C",
+      "explanation": "Ty thể là nơi diễn ra phần lớn quá trình hô hấp tế bào hiếu khí và tổng hợp ATP."
+    },
+    {
+      "subject": "Sinh học",
+      "chapter": "Di truyền học",
+      "topic": "DNA",
+      "difficulty": "Thông hiểu",
+      "prompt": "Trong DNA, adenine liên kết bổ sung với base nào?",
+      "options": {
+        "A": "Thymine",
+        "B": "Cytosine",
+        "C": "Guanine",
+        "D": "Uracil"
+      },
+      "answer": "A",
+      "explanation": "Theo nguyên tắc bổ sung, A liên kết với T."
+    }
+  ]
+}
