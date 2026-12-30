@@ -18,6 +18,10 @@
 5. Chạy: `python app.py`
 6. Mở http://127.0.0.1:5000
 
+## Tạo câu hỏi bằng AI cục bộ
+
+Cài Ollama từ https://ollama.com/download, mở Ollama và chạy `ollama pull qwen2.5:3b`. Trong BIO MASTER, nhập PDF/DOCX, mở tài liệu rồi chọn Tạo câu hỏi nháp. Kiểm tra từng câu trong mục Câu hỏi nháp trước khi duyệt. Ollama chạy trên máy của bạn, không cần API trả phí. Model cần dung lượng lưu trữ và RAM phù hợp. Nội dung tài liệu được gửi tới Ollama cục bộ tại `127.0.0.1:11434`.
+
 ## Dữ liệu và giới hạn
 Dữ liệu nằm trong `instance/bio_master.sqlite3`. Tài liệu PDF/DOCX được trích xuất văn bản và lưu cục bộ. PDF scan cần OCR và hiện chưa được hỗ trợ. Ứng dụng chưa tự sinh câu hỏi AI từ tài liệu. Không công khai cổng ứng dụng ra Internet nếu chưa bổ sung xác thực và cấu hình bảo mật.
 
