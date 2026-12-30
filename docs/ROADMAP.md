@@ -10,6 +10,7 @@
 - Tạo câu hỏi nháp từ tài liệu bằng Ollama cục bộ.
 - Duyệt hoặc xóa câu hỏi nháp trước khi đưa vào ngân hàng.
 - Tải bản sao lưu toàn bộ cơ sở dữ liệu SQLite.
+- Khôi phục từ bản sao lưu SQLite hợp lệ; tự tạo bản sao dữ liệu hiện tại trước khi thay thế.
 
 ## Giới hạn hiện tại
 - PDF scan hoặc tài liệu chỉ có hình ảnh chưa được OCR.
@@ -20,7 +21,6 @@
 
 ## Hướng phát triển tiếp
 - OCR tài liệu scan.
-- Khôi phục dữ liệu từ bản sao lưu ngay trong giao diện.
 - Bộ đề thi có thời gian và cấu hình số câu theo mức độ.
 - Biểu đồ tiến bộ và phân tích chủ đề cần ôn.
 - Tăng cường bảo mật cho trường hợp triển khai nhiều người dùng.
