@@ -41,8 +41,12 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=__import__("datetime").timedelta(hours=12),
 )
 APP_PASSWORD = os.environ.get("BIO_MASTER_PASSWORD", "")
-if os.environ.get("BIO_MASTER_ENV", "").lower() == "production" and not APP_PASSWORD:
-    raise RuntimeError("BIO_MASTER_PASSWORD must be set in production.")
+if os.environ.get("BIO_MASTER_ENV", "").lower() == "production":
+    if not APP_PASSWORD:
+        raise RuntimeError("BIO_MASTER_PASSWORD must be set in production.")
+    if not os.environ.get("BIO_MASTER_SECRET"):
+        raise RuntimeError("BIO_MASTER_SECRET must be set in production.")
+    app.config["SESSION_COOKIE_SECURE"] = True
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 csrf = CSRFProtect(app)
 
