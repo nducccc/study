@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from flask import Flask, flash, jsonify, redirect, render_template, request, send_file, url_for, session
+from flask_wtf.csrf import CSRFProtect
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -43,6 +44,7 @@ APP_PASSWORD = os.environ.get("BIO_MASTER_PASSWORD", "")
 if os.environ.get("BIO_MASTER_ENV", "").lower() == "production" and not APP_PASSWORD:
     raise RuntimeError("BIO_MASTER_PASSWORD must be set in production.")
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+csrf = CSRFProtect(app)
 
 
 @app.before_request
