@@ -13,8 +13,8 @@
 <p><strong>Giải thích:</strong> {{ item.question.explanation or "Chưa có giải thích." }}</p>
 <p class="muted">Nguồn: {{ item.document_name or "Tài liệu đã xóa" }}</p>
 {% if item.status == "pending" %}
-<form method="post" action="{{ url_for('approve_draft',draft_id=item.id) }}" class="inline-form"><button class="button primary">Duyệt vào ngân hàng</button></form>
-<form method="post" action="{{ url_for('delete_draft',draft_id=item.id) }}" class="inline-form" data-confirm="Xóa câu hỏi nháp này?"><button class="button secondary">Xóa nháp</button></form>
+<form method="post" action="{{ url_for('approve_draft',draft_id=item.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button primary">Duyệt vào ngân hàng</button></form>
+<form method="post" action="{{ url_for('delete_draft',draft_id=item.id) }}" class="inline-form" data-confirm="Xóa câu hỏi nháp này?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button secondary">Xóa nháp</button></form>
 {% endif %}</article>{% endfor %}</div>
 {% else %}<div class="empty">Chưa có câu hỏi nháp. Mở tài liệu để tạo câu hỏi bằng Ollama.</div>{% endif %}
 {% endblock %}
