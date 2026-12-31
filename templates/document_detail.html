@@ -4,10 +4,10 @@
 <section class="panel extracted-text">{{ document.extracted_text }}</section>
 <section class="panel"><h2>Tạo câu hỏi bằng AI cục bộ</h2>
 <p class="muted">Cần cài Ollama và tải model trước. Mặc định dùng qwen2.5:3b. Nội dung được gửi tới Ollama chạy trên chính máy này.</p>
-<form method="post" action="{{ url_for('generate_drafts',document_id=document.id) }}" class="stack-form">
+<form method="post" action="{{ url_for('generate_drafts',document_id=document.id) }}" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label>Model Ollama<input name="model" value="qwen2.5:3b" required></label>
 <label>Số câu hỏi<input type="number" name="amount" value="5" min="1" max="20"></label>
 <button class="button primary">Tạo câu hỏi nháp</button></form>
 <p><a href="{{ url_for('drafts') }}">Mở danh sách câu hỏi nháp</a></p></section>
-<form method="post" action="{{ url_for('document_delete',document_id=document.id) }}" data-confirm="Xóa tài liệu này?"><button class="button secondary">Xóa tài liệu</button> <a class="button secondary" href="{{ url_for('documents') }}">Quay lại thư viện</a></form>
+<form method="post" action="{{ url_for('document_delete',document_id=document.id) }}" data-confirm="Xóa tài liệu này?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button secondary">Xóa tài liệu</button> <a class="button secondary" href="{{ url_for('documents') }}">Quay lại thư viện</a></form>
 {% endblock %}
