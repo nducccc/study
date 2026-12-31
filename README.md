@@ -23,6 +23,14 @@
 
 Cài Ollama từ https://ollama.com/download, mở Ollama và chạy `ollama pull qwen2.5:3b`. Trong BIO MASTER, nhập PDF/DOCX, mở tài liệu rồi chọn Tạo câu hỏi nháp. Kiểm tra từng câu trong mục Câu hỏi nháp trước khi duyệt. Ollama chạy trên máy của bạn, không cần API trả phí. Model cần dung lượng lưu trữ và RAM phù hợp. Nội dung tài liệu được gửi tới Ollama cục bộ tại `127.0.0.1:11434`.
 
+## Chạy bằng máy chủ WSGI
+
+Cài dependencies từ `requirements.txt`, sau đó chạy:
+```bash
+gunicorn wsgi:application
+```
+Có thể đặt `BIO_MASTER_DATA_DIR` thành thư mục lưu trữ bền vững để đặt SQLite và khóa phiên ngoài thư mục mã nguồn. Ví dụ trên máy chủ có ổ đĩa gắn tại `/var/data`, đặt `BIO_MASTER_DATA_DIR=/var/data`.
+
 ## Triển khai có bảo vệ mật khẩu
 
 Khi chạy trên máy chủ, đặt các biến môi trường:
@@ -31,7 +39,7 @@ Khi chạy trên máy chủ, đặt các biến môi trường:
 - `BIO_MASTER_SECRET`: chuỗi bí mật ngẫu nhiên dùng để ký phiên đăng nhập.
 - `BIO_MASTER_HTTPS=true` khi máy chủ phục vụ HTTPS.
 
-Ứng dụng từ chối khởi động ở chế độ production nếu thiếu mật khẩu. Không đưa bí mật vào GitHub hoặc mã nguồn. Cần dùng ổ đĩa bền vững cho thư mục `instance/`, nơi lưu SQLite và khóa phiên.
+Ứng dụng từ chối khởi động ở chế độ production nếu thiếu mật khẩu. Không đưa bí mật vào GitHub hoặc mã nguồn. Cần dùng ổ đĩa bền vững cho thư mục dữ liệu (mặc định `instance/`, hoặc `BIO_MASTER_DATA_DIR`). Nếu dùng nền tảng có hệ thống tệp tạm thời, dữ liệu SQLite có thể mất khi khởi động lại hoặc triển khai lại.
 
 ## Dữ liệu và giới hạn
 Dữ liệu nằm trong `instance/bio_master.sqlite3`. Tài liệu PDF/DOCX được trích xuất văn bản và lưu cục bộ. PDF scan cần OCR và hiện chưa được hỗ trợ. Câu hỏi AI có thể sai và cần kiểm tra. Không công khai cổng ứng dụng ra Internet nếu chưa bổ sung xác thực và cấu hình bảo mật.
