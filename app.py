@@ -178,6 +178,17 @@ def insert_questions(items: list[dict[str, Any]]) -> int:
     return len(prepared)
 
 
+@app.get("/healthz")
+def healthz():
+    try:
+        with db() as conn:
+            conn.execute("SELECT 1")
+        return jsonify({"status": "ok"}), 200
+    except sqlite3.Error:
+        app.logger.exception("Database health check failed")
+        return jsonify({"status": "error"}), 503
+
+
 @app.get("/")
 def index():
     with db() as conn:
