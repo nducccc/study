@@ -19,7 +19,7 @@
 - Đã bổ sung đăng nhập bằng mật khẩu dùng chung, phiên đăng nhập có thời hạn và CSRF protection cho các yêu cầu thay đổi dữ liệu.
 - Chế độ production bắt buộc cấu hình mật khẩu và khóa bí mật qua biến môi trường.
 - Chưa có tài khoản riêng cho từng người dùng hoặc đồng bộ đám mây.
-- Đã bổ sung WSGI entrypoint và hỗ trợ cấu hình thư mục dữ liệu riêng qua BIO_MASTER_DATA_DIR.
+- Đã bổ sung WSGI entrypoint, cấu hình thư mục dữ liệu riêng qua BIO_MASTER_DATA_DIR, Dockerfile và endpoint health check.
 - Chưa triển khai public; cần tài khoản máy chủ, ổ đĩa bền vững, HTTPS và cấu hình biến môi trường.
 
 ## Hướng phát triển tiếp
