@@ -35,11 +35,14 @@ class BioMasterTests(unittest.TestCase):
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
+        self.old_csrf = bio_app.app.config.get('WTF_CSRF_ENABLED', True)
+        bio_app.app.config['WTF_CSRF_ENABLED'] = False
         self.client = bio_app.app.test_client()
 
     def tearDown(self):
         bio_app.DB_PATH = self.old
         bio_app.INSTANCE_DIR = self.old_instance
+        bio_app.app.config['WTF_CSRF_ENABLED'] = self.old_csrf
         self.tmp.cleanup()
 
     def add_question(self):
