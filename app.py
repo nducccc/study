@@ -320,7 +320,24 @@ def admin_export():
 
 @app.get("/backup")
 def backup_database():
-    return send_file(DB_PATH, as_attachment=True, download_name="bio_master_backup.sqlite3",
+    snapshot_path = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="bio_backup_", suffix=".sqlite3",
+                                         dir=INSTANCE_DIR, delete=False) as temp:
+            snapshot_path = Path(temp.name)
+        source = sqlite3.connect(DB_PATH)
+        destination = sqlite3.connect(snapshot_path)
+        try:
+            source.backup(destination)
+        finally:
+            destination.close()
+            source.close()
+        snapshot = snapshot_path.read_bytes()
+    finally:
+        if snapshot_path and snapshot_path.exists():
+            snapshot_path.unlink()
+    return send_file(io.BytesIO(snapshot), as_attachment=True,
+                     download_name="bio_master_backup.sqlite3",
                      mimetype="application/vnd.sqlite3")
 
 @app.post("/restore")
@@ -345,9 +362,28 @@ def restore_database():
             tables = {row[0] for row in check.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()}
-            required = {"questions", "attempts", "review_items", "study_documents", "question_drafts"}
-            if integrity != "ok" or not required.issubset(tables):
-                raise ValueError("Tệp sao lưu lỗi hoặc không thuộc BIO MASTER.")
+            required_columns = {
+                "questions": {"id", "subject", "chapter", "topic", "difficulty", "prompt",
+                              "options", "answer", "explanation", "created_at"},
+                "attempts": {"id", "title", "total", "correct", "score", "answers_json", "created_at"},
+                "review_items": {"question_id", "note", "created_at"},
+                "study_documents": {"id", "filename", "file_type", "extracted_text",
+                                    "char_count", "created_at"},
+                "question_drafts": {"id", "document_id", "question_json", "status", "created_at"},
+            }
+            schema_ok = True
+            for table, expected in required_columns.items():
+                if table not in tables:
+                    schema_ok = False
+                    break
+                actual = {row[1] for row in check.execute(
+                    f"PRAGMA table_info({table})"
+                ).fetchall()}
+                if not expected.issubset(actual):
+                    schema_ok = False
+                    break
+            if integrity != "ok" or not schema_ok:
+                raise ValueError("Tệp sao lưu lỗi, thiếu bảng hoặc không đúng cấu trúc BIO MASTER.")
         finally:
             check.close()
 
