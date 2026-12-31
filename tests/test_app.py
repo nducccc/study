@@ -53,6 +53,26 @@ class BioMasterTests(unittest.TestCase):
             "explanation": "DNA thường gồm hai mạch."
         }])
 
+    def test_password_gate_and_login(self):
+        old_password = bio_app.APP_PASSWORD
+        bio_app.APP_PASSWORD = "test-only-password"
+        try:
+            response = self.client.get("/", follow_redirects=False)
+            self.assertEqual(response.status_code, 302)
+            self.assertIn("/login", response.headers["Location"])
+            response = self.client.post("/login", data={"password": "wrong"})
+            self.assertEqual(response.status_code, 200)
+            response = self.client.post("/login", data={"password": "test-only-password"})
+            self.assertEqual(response.status_code, 302)
+            response = self.client.get("/")
+            self.assertEqual(response.status_code, 200)
+            response = self.client.post("/logout")
+            self.assertEqual(response.status_code, 302)
+            response = self.client.get("/", follow_redirects=False)
+            self.assertEqual(response.status_code, 302)
+        finally:
+            bio_app.APP_PASSWORD = old_password
+
     def test_home(self):
         self.assertEqual(self.client.get("/").status_code, 200)
 
