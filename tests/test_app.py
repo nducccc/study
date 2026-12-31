@@ -90,6 +90,33 @@ class BioMasterTests(unittest.TestCase):
         self.assertGreater(len(response.data), 0)
         response.close()
 
+    def test_restore_rejects_wrong_schema_even_if_tables_exist(self):
+        backup_path = Path(self.tmp.name) / "wrong_schema.sqlite3"
+        source = sqlite3.connect(backup_path)
+        for table in ("questions", "attempts", "review_items", "study_documents", "question_drafts"):
+            source.execute(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY)")
+        source.commit()
+        source.close()
+        with backup_path.open("rb") as handle:
+            response = self.client.post(
+                "/restore",
+                data={"file": (BytesIO(handle.read()), "wrong_schema.sqlite3")},
+                content_type="multipart/form-data",
+                follow_redirects=True,
+            )
+        self.assertEqual(response.status_code, 200)
+        with bio_app.db() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM questions").fetchone()[0], 0)
+
+    def test_backup_is_valid_sqlite_snapshot(self):
+        self.add_question()
+        response = self.client.get("/backup")
+        snapshot = sqlite3.connect(":memory:")
+        snapshot.deserialize(response.data)
+        self.assertEqual(snapshot.execute("SELECT COUNT(*) FROM questions").fetchone()[0], 1)
+        snapshot.close()
+        response.close()
+
     def test_approve_draft(self):
         question = bio_app.normalize_question({
             "prompt": "Gen là gì?",
