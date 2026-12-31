@@ -16,8 +16,8 @@ from flask import Flask, flash, jsonify, redirect, render_template, request, sen
 from flask_wtf.csrf import CSRFProtect
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"
-INSTANCE_DIR.mkdir(exist_ok=True)
+INSTANCE_DIR = Path(os.environ.get("BIO_MASTER_DATA_DIR", str(BASE_DIR / "instance"))).expanduser()
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = INSTANCE_DIR / "bio_master.sqlite3"
 
 app = Flask(__name__)
