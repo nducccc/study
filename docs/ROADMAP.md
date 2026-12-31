@@ -16,8 +16,10 @@
 - PDF scan hoặc tài liệu chỉ có hình ảnh chưa được OCR.
 - Câu hỏi do AI tạo có thể sai; cần người học kiểm tra trước khi duyệt.
 - Cần cài Ollama và tải model riêng trên máy sử dụng.
-- Chưa có tài khoản nhiều người dùng hoặc đồng bộ đám mây.
-- Ứng dụng mặc định chỉ lắng nghe trên localhost; chưa phù hợp để công khai Internet.
+- Đã bổ sung đăng nhập bằng mật khẩu dùng chung, phiên đăng nhập có thời hạn và CSRF protection cho các yêu cầu thay đổi dữ liệu.
+- Chế độ production bắt buộc cấu hình mật khẩu và khóa bí mật qua biến môi trường.
+- Chưa có tài khoản riêng cho từng người dùng hoặc đồng bộ đám mây.
+- Chưa triển khai public; cần nền tảng có ổ đĩa bền vững, HTTPS và cấu hình biến môi trường.
 
 ## Hướng phát triển tiếp
 - OCR tài liệu scan.
