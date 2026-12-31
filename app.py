@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import csv
 import io
+import hmac
+import secrets
 import json
 import os
 import sqlite3
@@ -10,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from flask import Flask, flash, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, send_file, url_for, session
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -18,8 +20,69 @@ INSTANCE_DIR.mkdir(exist_ok=True)
 DB_PATH = INSTANCE_DIR / "bio_master.sqlite3"
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("BIO_MASTER_SECRET", "local-development-key-change-me")
+secret_path = INSTANCE_DIR / "secret.key"
+if os.environ.get("BIO_MASTER_SECRET"):
+    secret_key = os.environ["BIO_MASTER_SECRET"]
+elif secret_path.exists():
+    secret_key = secret_path.read_text(encoding="utf-8").strip()
+else:
+    secret_key = secrets.token_hex(32)
+    secret_path.write_text(secret_key, encoding="utf-8")
+    try:
+        secret_path.chmod(0o600)
+    except OSError:
+        pass
+app.config.update(
+    SECRET_KEY=secret_key,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("BIO_MASTER_HTTPS", "").lower() == "true",
+    PERMANENT_SESSION_LIFETIME=__import__("datetime").timedelta(hours=12),
+)
+APP_PASSWORD = os.environ.get("BIO_MASTER_PASSWORD", "")
+if os.environ.get("BIO_MASTER_ENV", "").lower() == "production" and not APP_PASSWORD:
+    raise RuntimeError("BIO_MASTER_PASSWORD must be set in production.")
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+
+
+@app.before_request
+def require_login():
+    if not APP_PASSWORD:
+        return None
+    if request.endpoint in {"login", "static"}:
+        return None
+    if not session.get("authenticated"):
+        return redirect(url_for("login", next=request.path))
+    return None
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if not APP_PASSWORD:
+        return redirect(url_for("index"))
+    if request.method == "POST":
+        supplied = request.form.get("password", "")
+        if hmac.compare_digest(supplied, APP_PASSWORD):
+            session.clear()
+            session["authenticated"] = True
+            session.permanent = True
+            destination = request.args.get("next", "")
+            if not destination.startswith("/") or destination.startswith("//"):
+                destination = url_for("index")
+            return redirect(destination)
+        flash("Mật khẩu không chính xác.", "error")
+    return render_template("login.html")
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+@app.context_processor
+def inject_auth_state():
+    return {"auth_enabled": bool(APP_PASSWORD)}
 
 
 def db() -> sqlite3.Connection:
