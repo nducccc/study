@@ -11,6 +11,16 @@
 - Tạo câu hỏi nháp từ tài liệu bằng Ollama cục bộ, duyệt thủ công trước khi nhập ngân hàng.
 - Giao diện tương thích máy tính và điện thoại.
 
+## Chạy bằng Docker
+
+Dùng image Python 3.12, mount một thư mục bền vững vào `/data`, rồi đặt:
+- `BIO_MASTER_DATA_DIR=/data`
+- `BIO_MASTER_ENV=production`
+- `BIO_MASTER_PASSWORD` và `BIO_MASTER_SECRET` trong phần secrets của nền tảng.
+- `BIO_MASTER_HTTPS=true` nếu nền tảng kết thúc HTTPS ở reverse proxy.
+
+Container khởi động bằng Gunicorn qua `wsgi:application`. Endpoint kiểm tra sức khỏe là `/healthz`. Không triển khai với ổ đĩa tạm thời vì SQLite và khóa phiên phải tồn tại qua lần khởi động lại.
+
 ## Chạy ứng dụng
 1. Cài Python 3.10+.
 2. Tạo môi trường: `python -m venv .venv`
